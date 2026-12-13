@@ -205,3 +205,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .model-select { max-width: 150px; }
   .chips { grid-template-columns: 1fr; }
 }
+
+#history-filter {
+  margin: 4px 12px 8px; min-width: 0; padding: 11px 12px; font: inherit;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+}
+#history-filter:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.conv[hidden], #no-results[hidden] { display: none; }
+
+#prompt-guide{margin:0 0 8px;color:var(--muted);font-size:13px}
+.composer:has(textarea:placeholder-shown) #prompt-guide{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .composer-box {transition:box-shadow .24s ease}
+ .composer-box:focus-within{box-shadow:0 0 0 3px #f5503622}
+ #prompt-guide{animation:hint-in .22s ease-out}
+ @keyframes hint-in{from{opacity:0;transform:translateY(4px)}}
+}

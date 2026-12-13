@@ -98,11 +98,37 @@ function autoGrow() {
 function openSidebar() { els.sidebar.classList.add("open"); els.scrim.classList.add("show"); }
 function closeSidebar() { els.sidebar.classList.remove("open"); els.scrim.classList.remove("show"); }
 
+const historyFilter = $("#history-filter");
+function filterHistory() {
+  const query = historyFilter.value.trim().toLocaleLowerCase();
+  const rows = els.convList.querySelectorAll(".conv");
+  let matches = 0;
+  for (const row of rows) {
+    row.hidden = !row.querySelector(".conv-title").textContent.toLocaleLowerCase().includes(query);
+    if (!row.hidden) matches++;
+  }
+  $("#history-count").textContent = query && matches ? matches + (matches === 1 ? " match · Enter to open" : " matches") : "";
+  $("#history-count").hidden = !query || !matches;
+  $("#no-results").hidden = !rows.length || matches > 0;
+}
+historyFilter.addEventListener("input", filterHistory);
+historyFilter.addEventListener("keydown", event => {
+  if (event.key === "Enter" && historyFilter.value.trim() && !event.isComposing) {
+    const matches = els.convList.querySelectorAll(".conv:not([hidden])");
+    if (matches.length === 1) { event.preventDefault(); matches[0].click(); }
+  }
+  if (event.key === "Escape") {
+    historyFilter.value = "";
+    filterHistory();
+  }
+});
+
 async function loadConversations() {
   let list = [];
   try { list = await (await fetch(`${API}/conversations`)).json(); } catch { /* server offline */ }
   els.convList.innerHTML = "";
   if (!list.length) {
+    filterHistory();
     els.convList.innerHTML = '<p class="empty-list">No chats yet</p>';
     return;
   }
@@ -143,6 +169,7 @@ async function loadConversations() {
     item.append(title, del);
     els.convList.appendChild(item);
   }
+  filterHistory();
 }
 
 async function openConversation(id) {
@@ -160,6 +187,7 @@ async function openConversation(id) {
 }
 
 function newChat() {
+  historyFilter.value = "";
   if (state.streaming) state.controller?.abort();
   state.convId = null;
   els.title.textContent = "New chat";
@@ -284,7 +312,7 @@ els.input.addEventListener("keydown", (e) => {
     sendMessage(els.input.value);
   }
 });
-els.input.addEventListener("input", () => { autoGrow(); updateSendButton(); });
+els.input.addEventListener("input", () => { if(!els.input.value) document.getElementById("prompt-guide").hidden = true; autoGrow(); updateSendButton(); });
 els.stop.addEventListener("click", () => state.controller?.abort());
 els.newChat.addEventListener("click", newChat);
 els.menu.addEventListener("click", openSidebar);
@@ -297,7 +325,15 @@ els.temp.addEventListener("input", () => {
   store.set("temperature", parseFloat(els.temp.value));
 });
 document.querySelectorAll(".chip").forEach((chip) =>
-  chip.addEventListener("click", () => sendMessage(chip.dataset.prompt))
+  chip.addEventListener("click", () => {
+    const draft = els.input.value.trimEnd();
+    const prompt = chip.dataset.prompt;
+    document.getElementById("prompt-guide").hidden = false;
+    if (!draft.endsWith(prompt)) els.input.value = draft ? draft + "\n" + prompt : prompt;
+    els.input.dispatchEvent(new Event("input"));
+    els.input.focus();
+    els.input.setSelectionRange(els.input.value.length, els.input.value.length);
+  })
 );
 
 init();
