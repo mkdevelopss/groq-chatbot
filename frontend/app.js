@@ -47,7 +47,20 @@ function enhanceCode(root) {
 // ---------- Rendering ----------
 function scrollDown() { els.chat.scrollTop = els.chat.scrollHeight; }
 
+const saveChat = $("#save-chat");
+saveChat.onclick = () => {
+  if (state.streaming) return;
+  const messages = [...els.messages.querySelectorAll(".msg")].map(row =>
+    (row.classList.contains("user") ? "You" : "Assistant") + "\n" + row.querySelector(".bubble").innerText.trim());
+  if (!messages.length) return;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([messages.join("\n\n")], {type:"text/plain;charset=utf-8"}));
+  link.download = "transcript.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
 function clearMessages() {
+  saveChat.disabled = true;
   els.messages.innerHTML = "";
   els.empty.hidden = false;
 }
@@ -66,6 +79,7 @@ function addMessage(role, content = "") {
   }
   row.appendChild(bubble);
   els.messages.appendChild(row);
+  saveChat.disabled = state.streaming;
   scrollDown();
   return bubble;
 }
@@ -80,6 +94,7 @@ function showError(bubble, message) {
 
 function setStreaming(on) {
   state.streaming = on;
+  saveChat.disabled = on || !els.messages.childElementCount;
   els.send.hidden = on;
   els.stop.hidden = !on;
   updateSendButton();

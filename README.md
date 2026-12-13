@@ -1,16 +1,18 @@
 # ⚡ Groq Chat — Full-Stack AI Chatbot
 
 <!-- mk-tour -->
-[![Groq Chat product tour](docs/walkthrough/tour.jpg)](https://muzammil-khalid.vercel.app/projects/groq-chatbot#walkthrough)
+[![Groq Chat walkthrough](docs/walkthrough/tour.jpg)](https://muzammil-khalid.vercel.app/cinema/groq)
 
-**[Watch the 20-second walkthrough](https://muzammil-khalid.vercel.app/projects/groq-chatbot#walkthrough)** · Sample data
+**[Watch the film · 0:29](https://muzammil-khalid.vercel.app/cinema/groq)**  ·  [Case study](https://muzammil-khalid.vercel.app/projects/groq-chatbot)  ·  [Pilot checklist](docs/walkthrough/acceptance.md)
 
-### Find the conversation again
+Download the displayed conversation locally as a transcript. Empty and actively streaming conversations cannot be exported.
 
-Edit a suggested prompt before sending. Search history by title, press Enter on a single match and use Escape to clear the search.
+```mermaid
+flowchart LR
+ A["Select a thread"] --> B["Stream a response"] --> C["Keep a transcript"]
+```
 
-Search runs on the loaded conversation titles. Message generation requires the configured Groq provider.
-
+The film illustrates the core product. The latest controls are documented below and may postdate the recording.
 <!-- /mk-tour -->
 
 A ChatGPT-style chatbot using **Groq's free API**. The backend is FastAPI with SQLite, and the frontend is plain HTML, CSS and JavaScript (no build step needed).
